@@ -31,6 +31,7 @@ namespace NorvinskMaps.UI.Components
         private static Vector2 _labelSizeMultiplier = new Vector2(2.5f, 2f);
         private static float _markerMinFontSize = 9f;
         private static float _markerMaxFontSize = 13f;
+        public string PoolKey { get; set; }
 
         [HideFromIl2Cpp]
         public event Action<ILayerBound> OnPositionChanged;

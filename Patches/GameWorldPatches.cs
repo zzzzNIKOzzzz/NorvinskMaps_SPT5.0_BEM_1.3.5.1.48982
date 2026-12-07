@@ -30,7 +30,7 @@ namespace NorvinskMaps.Patches
                     }
                 }
 
-                NorvinskMapsPlugin.Log.LogInfo(
+                NorvinskMapsPlugin.Log.LogDebug(
                     $"[DIAG] GameStartedPatch: stashes={HiddenStashes.Count}");
             }
             catch (Exception e)

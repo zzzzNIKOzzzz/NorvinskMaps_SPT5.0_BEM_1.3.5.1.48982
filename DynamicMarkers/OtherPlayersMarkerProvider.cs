@@ -156,6 +156,7 @@ namespace NorvinskMaps.DynamicMarkers
         {
             var player = iPlayer as Player;
             if (player == null || player.IsHeadlessClient()) return;
+            if (player.HasCorpse()) return;
 
             var playerId = player.Profile?.Id;
             if (string.IsNullOrEmpty(playerId)) return;

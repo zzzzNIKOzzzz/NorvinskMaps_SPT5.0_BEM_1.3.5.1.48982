@@ -3,11 +3,12 @@ using System.Collections.Generic;
 using NorvinskMaps.Config;
 using EFT.InventoryLogic;
 using EFT.UI;
+using EFT.UI.Insurance;
 using HarmonyLib;
 
 namespace NorvinskMaps.Patches
 {
-    [HarmonyPatch(typeof(BaseItemContextInteractions), nameof(BaseItemContextInteractions.IsActive))]
+    [HarmonyPatch(typeof(InsuranceContextInteractions), nameof(InsuranceContextInteractions.IsActive))]
     internal static class ShowViewButtonPatch
     {
         private static readonly HashSet<string> _mapsToIgnore = new()

@@ -5,8 +5,6 @@ using EFT.UI;
 using EFT.UI.Map;
 using HarmonyLib;
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.UI;
 
 namespace NorvinskMaps.Patches
 {
@@ -125,53 +123,6 @@ namespace NorvinskMaps.Patches
         }
     }
 
-    [HarmonyPatch(typeof(UnityEngine.UI.ScrollRect), nameof(UnityEngine.UI.ScrollRect.OnBeginDrag))]
-    internal static class ScrollRectBeginDragPatch
-    {
-        [HarmonyPostfix]
-        private static void Postfix(UnityEngine.UI.ScrollRect __instance, UnityEngine.EventSystems.PointerEventData eventData)
-        {
-            try
-            {
-                var map = NorvinskMapsPlugin.Instance?.Map;
-                if (map == null) return;
-
-                if (map.MapView != null)
-                {
-                    map.MapView.IsDragging = true;
-                }
-            }
-            catch (Exception e)
-            {
-                NorvinskMapsPlugin.Log.LogError($"[ScrollRectBeginDragPatch] {e.Message}");
-            }
-        }
-    }
-
-    [HarmonyPatch(typeof(UnityEngine.UI.ScrollRect), nameof(UnityEngine.UI.ScrollRect.OnEndDrag))]
-    internal static class ScrollRectEndDragPatch
-    {
-        [HarmonyPostfix]
-        private static void Postfix(UnityEngine.UI.ScrollRect __instance, UnityEngine.EventSystems.PointerEventData eventData)
-        {
-            try
-            {
-                var map = NorvinskMapsPlugin.Instance?.Map;
-                if (map == null) return;
-
-                if (map.MapView != null)
-                {
-                    map.MapView.IsDragging = false;
-                    map.MapView.MainMapPos = map.MapView.RectTransform.anchoredPosition;
-                }
-            }
-            catch (Exception e)
-            {
-                NorvinskMapsPlugin.Log.LogError($"[ScrollRectEndDragPatch] {e.Message}");
-            }
-        }
-    }
-
     [HarmonyPatch(typeof(MapScreen.MapTabController), nameof(MapScreen.MapTabController.Show))]
     internal static class MapTabControllerShowPatch
     {
@@ -226,7 +177,6 @@ namespace NorvinskMaps.Patches
             try
             {
                 NorvinskMapsPlugin.Instance?.Map?.OnMapScreenClose();
-
                 return true;
             }
             catch (Exception e)

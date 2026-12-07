@@ -18,7 +18,7 @@ using UnityEngine;
 
 namespace NorvinskMaps
 {
-    [BepInPlugin("zzzNIKOzzz.NorvinskMaps", "NorvinskMaps", "1.2.0")]
+    [BepInPlugin("zzzNIKOzzz.NorvinskMaps", "NorvinskMaps", "2.0.0")]
     public class NorvinskMapsPlugin : BasePlugin
     {
         internal static NorvinskMapsPlugin Instance { get; private set; }
@@ -37,22 +37,15 @@ namespace NorvinskMaps
             Log = BepInEx.Logging.Logger.CreateLogSource("NorvinskMaps");
             Path = System.IO.Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) ?? string.Empty;
 
-            Log.LogInfo("zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz");
-            Log.LogInfo("_________NorvinskMaps от zzzNIKOzzz загружается_________");
+            Log.LogInfo("zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz");
+            Log.LogInfo("___________NorvinskMaps от zzzNIKOzzz загружается__________");
 
             RegisterIl2CppTypes();
             RegisterColorConverter();
-            foreach (var f in typeof(EFT.Player).GetFields(
-                System.Reflection.BindingFlags.Instance |
-                System.Reflection.BindingFlags.Public |
-                System.Reflection.BindingFlags.NonPublic))
-            {
-                var n = f.Name.ToLowerInvariant();
-                if (n.Contains("corpse"))
-                    NorvinskMapsPlugin.Log.LogInfo($"[FIELD] Player.{f.Name} : {f.FieldType}");
-                if (n.Contains("aggress"))
-                    NorvinskMapsPlugin.Log.LogInfo($"[FIELD] Player.{f.Name} : {f.FieldType}");
-            }
+            
+            var watcherGo = new GameObject("NorvinskMapsBattleUIScreenWatcher");
+            UnityEngine.Object.DontDestroyOnLoad(watcherGo);
+            watcherGo.AddComponent<NorvinskMaps.UI.BattleUIScreenWatcher>();
 
             Localization.DetectLanguage();
             Settings.Init(Config);
@@ -61,7 +54,8 @@ namespace NorvinskMaps
 
             _harmony = new Harmony("zzzNIKOzzz.NorvinskMaps");
             _harmony.PatchAll(Assembly.GetExecutingAssembly());
-            Log.LogInfo("zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz");
+            Log.LogInfo("zzzNIKOzzz: Теперь 2.0 СУЧЕНЬКА!!! Под последний SPT5.0 BEM");
+            Log.LogInfo("zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz");
         }
 
 
@@ -123,6 +117,8 @@ namespace NorvinskMaps
             ClassInjector.RegisterTypeInIl2Cpp<LevelSelectSlider>();
             ClassInjector.RegisterTypeInIl2Cpp<MapSelectDropdown>();
             ClassInjector.RegisterTypeInIl2Cpp<PlayerDotSpawner>();
+            ClassInjector.RegisterTypeInIl2Cpp<NorvinskMaps.UI.MapDragHandler>();
+            ClassInjector.RegisterTypeInIl2Cpp<NorvinskMaps.UI.BattleUIScreenWatcher>();
         }
 
         internal void TryAttachToMapScreen(MapScreen mapScreen)

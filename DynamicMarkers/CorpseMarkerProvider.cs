@@ -126,6 +126,7 @@ namespace NorvinskMaps.DynamicMarkers
         private void TryAddMarkers()
         {
             if (!GameUtils.IsInRaid()) return;
+            if (_lastMapView == null) return;
 
             var gameWorld = Singleton<GameWorld>.Instance;
             if (gameWorld == null) return;
@@ -135,19 +136,28 @@ namespace NorvinskMaps.DynamicMarkers
                 if (p != null && p.HasCorpse() && !_corpseMarkers.ContainsKey(p))
                     TryAddMarker(p);
             }
+
+            _pendingCorpses.Clear();
+            _pendingCorpsesSet.Clear();
         }
 
         public void RefreshMarkers()
         {
             if (!GameUtils.IsInRaid()) return;
+            if (_corpseMarkers.Count == 0) return;
 
-            foreach (var marker in _corpseMarkers.ToArray())
+            foreach (var kvp in _corpseMarkers.ToArray())
             {
-                if (marker.Key == null || marker.Value == null)
-                    TryRemoveMarker(marker.Key);
+                try
+                {
+                    if (kvp.Key == null || kvp.Value == null)
+                        TryRemoveMarker(kvp.Key);
+                }
+                catch
+                {
+                    try { TryRemoveMarker(kvp.Key); } catch { }
+                }
             }
-
-            TryAddMarkers();
         }
 
         private void TryRemoveMarkers()
