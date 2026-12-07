@@ -102,15 +102,8 @@ namespace NorvinskMaps.UI
         private bool _firstFullscreenShown = false;
         private bool _pendingFullscreenRecalc = false;
         private float _otherPlayersRefreshTimer = 5f;
-        private bool _questMarkersDirty = false;
-        private float _questMarkersDirtyCooldown = 0f;
-        private const float QuestMarkersMinInterval = 2f;
-        [HideFromIl2Cpp]
-        public void MarkQuestMarkersDirty()
-        {
-            _questMarkersDirty = true;
-        }
-
+        private float _questMarkersRefreshTimer = 0f;
+        private const float QuestMarkersRefreshInterval = 2f;
         private float _centeringZoomResetPoint = 0f;
         private KeyboardShortcut _centerPlayerShortcut;
         private KeyboardShortcut _dumpShortcut;
@@ -202,6 +195,8 @@ namespace NorvinskMaps.UI
             _scrollRect.viewport = _scrollMask.GetRectTransform();
             _scrollRect.content = _mapView.RectTransform;
             _scrollRect.enabled = true;
+            var dragHandler = scrollRectGo.AddComponent<NorvinskMaps.UI.MapDragHandler>();
+            dragHandler.MapView = _mapView;
 
             var sliderPrefab = Singleton<CommonUI>.Instance.transform
                 .Find("Common UI/InventoryScreen/Map Panel/MapBlock/ZoomScroll").gameObject;
@@ -320,7 +315,8 @@ namespace NorvinskMaps.UI
             if (_peekComponent == null) return false;
             try
             {
-                return _peekComponent.gameObject != null;
+                var go = _peekComponent.gameObject;
+                return go != null && go.activeInHierarchy;
             }
             catch
             {
@@ -426,7 +422,7 @@ namespace NorvinskMaps.UI
                         if (battleUI != null)
                             BattleUIScreenShowPatch.TrySetLastBattleUI(battleUI);
                     }
-                    catch {}
+                    catch { }
                 }
 
                 if (battleUI != null
@@ -444,50 +440,28 @@ namespace NorvinskMaps.UI
                 }
             }
 
-            if (GameUtils.IsInRaid() && _peekComponent == null && BattleUIScreenShowPatch.LastBattleUI != null)
-            {
-                var battleUI = BattleUIScreenShowPatch.LastBattleUI;
-                if (battleUI.gameObject != null && battleUI.gameObject.activeInHierarchy)
-                {
-                    try
-                    {
-                        NorvinskMapsPlugin.Log.LogInfo("[DIAG] Update: forcing TryAddPeekComponent");
-                        TryAddPeekComponent(battleUI);
-                    }
-                    catch (Exception e)
-                    {
-                        NorvinskMapsPlugin.Log.LogWarning($"[Update] Force peek: {e.Message}");
-                    }
-                }
-            }
-
             _otherPlayersRefreshTimer -= Time.deltaTime;
 
             if (_isShown && GameUtils.IsInRaid())
             {
-                var corpseProvider = GetMarkerProvider<CorpseMarkerProvider>();
-                corpseProvider?.ProcessQueue(Time.deltaTime);
+                GetMarkerProvider<CorpseMarkerProvider>()?.ProcessQueue(Time.deltaTime);
             }
 
-            _otherPlayersRefreshTimer -= Time.deltaTime;
             if (_otherPlayersRefreshTimer <= 0f)
             {
                 _otherPlayersRefreshTimer = 1f;
                 TryRefreshOtherPlayers();
+                TryRefreshCorpseMarkers();
             }
 
-            if (_questMarkersDirtyCooldown > 0f)
+            if (_isShown && GameUtils.IsInRaid() && _mapView != null)
             {
-                _questMarkersDirtyCooldown -= Time.deltaTime;
-                if (_questMarkersDirtyCooldown < 0f)
-                    _questMarkersDirtyCooldown = 0f;
-            }
-
-            if (_questMarkersDirty && _questMarkersDirtyCooldown <= 0f)
-            {
-                _questMarkersDirty = false;
-                _questMarkersDirtyCooldown = QuestMarkersMinInterval;
-                TryRefreshQuestMarkers();
+                _questMarkersRefreshTimer -= Time.deltaTime;
+                if (_questMarkersRefreshTimer <= 0f)
+                {
+                    _questMarkersRefreshTimer = QuestMarkersRefreshInterval;
+                    TryRefreshQuestMarkers();
+                }
             }
         }
 
@@ -637,6 +611,7 @@ namespace NorvinskMaps.UI
         private void TryRefreshOtherPlayers()
         {
             if (!IsActuallyInRaid()) return;
+            if (!_isShown) return;
             if (_mapView == null) return;
 
             try
@@ -654,6 +629,7 @@ namespace NorvinskMaps.UI
         private void TryRefreshCorpseMarkers()
         {
             if (!IsActuallyInRaid()) return;
+            if (!_isShown) return;
             if (_mapView == null) return;
 
             try
@@ -933,7 +909,7 @@ namespace NorvinskMaps.UI
             _firstFullscreenShown = false;
             _warmupDone = false;
             _warmupExecuted = false;
-            _warmupDone = false;
+            _questMarkersRefreshTimer = 0f;
 
             if (_peekComponent != null)
             {
@@ -1630,7 +1606,7 @@ namespace NorvinskMaps.UI
                         var m = _mapView.AddMapMarker(def);
                         if (m != null) _mapView.RemoveMapMarker(m);
                     }
-                    catch {}
+                    catch { }
                 }
             }
             catch (Exception e) { NorvinskMapsPlugin.Log.LogWarning($"[Warmup] Pool: {e.Message}"); }
@@ -1735,7 +1711,7 @@ namespace NorvinskMaps.UI
             foreach (var path in markerIcons)
             {
                 try { TextureUtils.GetOrLoadCachedSprite(path); }
-                catch {}
+                catch { }
             }
             _precacheTimer = 0f;
             NorvinskMapsPlugin.Log.LogInfo(

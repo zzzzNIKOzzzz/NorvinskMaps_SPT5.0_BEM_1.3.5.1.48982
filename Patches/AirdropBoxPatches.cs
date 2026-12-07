@@ -7,7 +7,7 @@ using HarmonyLib;
 
 namespace NorvinskMaps.Patches
 {
-    [HarmonyPatch(typeof(ClientAirDrop), "InitializeLandedAirdrop")]
+    [HarmonyPatch(typeof(ClientAirDrop), "UpdateSyncObjectData")]
     internal static class AirdropBoxOnBoxLandPatch
     {
         public static readonly List<AirdropSynchronizableObject> Airdrops = new();

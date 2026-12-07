@@ -218,6 +218,7 @@ namespace NorvinskMaps.UI.Components
                 if (pooled != null)
                 {
                     pooled.ResetFromDef(markerDef, -CoordinateRotation, 1f / ZoomCurrent);
+                    pooled.PoolKey = poolKey;
                     pooled.gameObject.SetActive(true);
                     AddMapMarker(pooled);
                     return pooled;
@@ -225,6 +226,8 @@ namespace NorvinskMaps.UI.Components
             }
 
             var newMarker = MapMarker.Create(MapMarkerContainer, markerDef, _markerSize, -CoordinateRotation, 1f / ZoomCurrent);
+            if (newMarker == null) return null;
+            newMarker.PoolKey = poolKey;
             AddMapMarker(newMarker);
             return newMarker;
         }
@@ -278,9 +281,7 @@ namespace NorvinskMaps.UI.Components
                     _transformMarkers.RemoveAt(i);
             }
 
-            var poolKey = marker.Image?.sprite != null
-                ? (marker.Image.sprite.name ?? marker.Category ?? "None")
-                : (marker.Category ?? "None");
+            var poolKey = marker.PoolKey ?? marker.Category ?? "None";
 
             if (!_markerPool.TryGetValue(poolKey, out var stack))
             {
