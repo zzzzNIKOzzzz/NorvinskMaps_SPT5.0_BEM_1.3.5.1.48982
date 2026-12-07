@@ -13,7 +13,7 @@ public record ModMetadata : IModMetadata
     public string Name { get; init; } = "NorvinskMaps";
     public string Author { get; init; } = "zzzNIKOzzz";
     public List<string>? Contributors { get; init; } = ["dirtbikercj, acidphantasm"];
-    public SemanticVersioning.Version Version { get; init; } = new("1.1.0");
+    public SemanticVersioning.Version Version { get; init; } = new("2.0.0");
     public SemanticVersioning.Range SptVersion { get; init; } = new("5.0.0");
     public List<string>? Incompatibilities { get; init; }
     public Dictionary<string, SemanticVersioning.Range>? ModDependencies { get; init; }
